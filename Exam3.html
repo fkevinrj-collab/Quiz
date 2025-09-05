@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Computer-Based Examination</title>
+    <style>
+        /* General Styling */
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap');
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #f0f2f5;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .header-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #444;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        /* Card container for screens */
+        .card {
+            background-color: #fff;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 800px;
+            box-sizing: border-box;
+        }
+
+        /* Form Styling */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        /* Button Styling */
+        .btn {
+            display: inline-block;
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 6px;
+            color: #fff;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: center;
+            transition: background-color 0.3s;
+        }
+
+        .btn-primary {
+            background-color: #28a745;
+        }
+
+        .btn-primary:hover {
+            background-color: #218838;
+        }
+
+        .btn-secondary {
+            background-color: #007bff;
+            margin-right: 10px;
+        }
+        .btn-secondary:hover {
+            background-color: #0069d9;
+        }
+
+        .footer-credit {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 14px;
+            color: #888;
+        }
+        
+        /* Hidden class to toggle screens */
+        .hidden {
+            display: none;
+        }
+
+        /* Exam Screen Specifics */
+        .timer {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: #dc3545;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 700;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .question {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .question p {
+            font-size: 18px;
+            font-weight: 500;
+            margin-bottom: 15px;
+        }
+
+        .options label {
+            display: block;
+            margin-bottom: 10px;
+            cursor: pointer;
+            padding: 10px;
+            border-radius: 5px;
+            transition: background-color 0.2s;
+        }
+        .options label:hover {
+            background-color: #f5f5f5;
+        }
+        .options input {
+            margin-right: 10px;
+        }
+
+        /* Results Screen */
+        .results-header, .student-info {
+            margin-bottom: 20px;
+        }
+        .student-info p {
+            margin: 5px 0;
+            font-size: 16px;
+        }
+        .answer-review {
+            margin-top: 30px;
+        }
+        .answer-review h3 {
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+        .review-item {
+            margin-bottom: 15px;
+        }
+        .review-item.correct {
+            color: #28a745;
+        }
+        .review-item.incorrect {
+            color: #dc3545;
+        }
+        .review-item p {
+            margin: 0 0 5px 0;
+        }
+        .result-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        .result-actions .btn {
+            width: auto;
+            flex-grow: 1;
+        }
+
+    </style>
+</head>
+<body>
+
+    <h1 class="header-title">BANGUED WEST CENTRAL SCHOOL DIGITAL QUIZ SYSTEM<br>ICT 6</h1>
+
+    <div id="info-screen" class="card">
+        <h2 style="text-align: center;">Student Information</h2>
+        <form id="info-form">
+            <div class="form-group">
+                <label for="name">Name:</label>
+                <input type="text" id="name" required>
+            </div>
+            <div class="form-group">
+                <label for="grade-section">Grade & Section:</label>
+                <input type="text" id="grade-section" required>
+            </div>
+            <div class="form-group">
+                <label for="proctor-password">Proctor Password:</label>
+                <input type="password" id="proctor-password" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Start Exam</button>
+        </form>
+        <p class="footer-credit">Created by: FRANZ & GEMINI</p>
+    </div>
+
+    <div id="exam-screen" class="card hidden">
+        <div id="timer" class="timer">Time Left: 60:00</div>
+        <form id="exam-form">
+            <div id="questions-container"></div>
+            <button type="submit" class="btn btn-primary">Submit Exam</button>
+        </form>
+    </div>
+
+    <div id="results-screen" class="card hidden">
+        <div class="results-header">
+            <h2>Exam Finished</h2>
+        </div>
+        <div class="student-info">
+            <p><strong>Name:</strong> <span id="result-name"></span></p>
+            <p><strong>Grade & Section:</strong> <span id="result-grade-section"></span></p>
+            <p><strong>Score:</strong> <span id="result-score"></span></p>
+            <p><strong>Date:</strong> <span id="result-date"></span></p>
+        </div>
+        
+        <div class="result-actions">
+            <button id="print-result-btn" class="btn btn-secondary">🖨️ Print Result</button>
+            <button id="download-csv-btn" class="btn btn-secondary">📄 Download CSV</button>
+            <button id="print-cert-btn" class="btn btn-secondary">🖨️ Print Certificate</button>
+            <button id="download-cert-btn" class="btn btn-secondary">📄 Download Certificate</button>
+        </div>
+
+        <div class="answer-review">
+            <h3>Answer Review</h3>
+            <div id="review-container"></div>
+        </div>
+    </div>
+
+
+    <script>
+        // --- CONFIGURATION ---
+        const EXAM_DURATION_MINUTES = 60;
+        const CORRECT_PROCTOR_PASSWORD = "proctor123"; // Change this to your desired password
+        const examQuestions = [
+    {
+        question: "Which part of the computer is considered the 'brain' because it processes all the instructions?",
+        options: ["Monitor", "CPU", "Keyboard", "Mouse"],
+        answer: 1
+    },
+    {
+        question: "You want to create a report for your Science subject. Which application is best to use?",
+        options: ["Microsoft Word", "Paint", "VLC Media Player", "Calculator"],
+        answer: 0
+    },
+    {
+        question: "Which of the following is an example of an input device?",
+        options: ["Printer", "Scanner", "Projector", "Speaker"],
+        answer: 1
+    },
+    {
+        question: "To keep your files safe from being lost when the computer shuts down, where should you save them?",
+        options: ["RAM", "Recycle Bin", "USB Flash Drive", "Cache"],
+        answer: 2
+    },
+    {
+        question: "What should you do if you receive a suspicious email asking for your password?",
+        options: ["Reply with your details", "Ignore or delete it", "Forward to friends", "Click the link immediately"],
+        answer: 1
+    },
+    {
+        question: "Which of the following shows good digital citizenship?",
+        options: ["Sharing your classmate’s personal photos without permission", "Citing sources when using information from the internet", "Posting hurtful comments online", "Downloading paid software for free"],
+        answer: 1
+    }
+];
+
+        // --- END CONFIGURATION ---
+
+        const infoScreen = document.getElementById('info-screen');
+        const examScreen = document.getElementById('exam-screen');
+        const resultsScreen = document.getElementById('results-screen');
+        
+        const infoForm = document.getElementById('info-form');
+        const examForm = document.getElementById('exam-form');
+        
+        let studentName = '';
+        let studentGradeSection = '';
+        let userAnswers = [];
+        let timerInterval;
+
+        // Event listener for starting the exam
+        infoForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const proctorPass = document.getElementById('proctor-password').value;
+            
+            if (proctorPass === CORRECT_PROCTOR_PASSWORD) {
+                studentName = document.getElementById('name').value;
+                studentGradeSection = document.getElementById('grade-section').value;
+                startExam();
+            } else {
+                alert('Incorrect Proctor Password!');
+            }
+        });
+
+        function startExam() {
+            infoScreen.classList.add('hidden');
+            examScreen.classList.remove('hidden');
+            loadQuestions();
+            startTimer();
+            // Add protection against refreshing/leaving
+            window.addEventListener('beforeunload', handleBeforeUnload);
+        }
+
+        function loadQuestions() {
+            const container = document.getElementById('questions-container');
+            container.innerHTML = '';
+            examQuestions.forEach((q, index) => {
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'question';
+                
+                let optionsHTML = '<div class="options">';
+                q.options.forEach((option, i) => {
+                    optionsHTML += `
+                        <label>
+                            <input type="radio" name="question${index}" value="${i}" required>
+                            ${option}
+                        </label>
+                    `;
+                });
+                optionsHTML += '</div>';
+
+                questionDiv.innerHTML = `<p>${index + 1}. ${q.question}</p>${optionsHTML}`;
+                container.appendChild(questionDiv);
+            });
+        }
+
+        function startTimer() {
+            let timeLeft = EXAM_DURATION_MINUTES * 60;
+            const timerEl = document.getElementById('timer');
+
+            timerInterval = setInterval(() => {
+                const minutes = Math.floor(timeLeft / 60);
+                const seconds = timeLeft % 60;
+                timerEl.textContent = `Time Left: ${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    submitExam();
+                }
+                timeLeft--;
+            }, 1000);
+        }
+
+        // Handle the submission of the exam
+        examForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            submitExam();
+        });
+
+        function submitExam() {
+            clearInterval(timerInterval);
+            // Remove the refresh/leave protection
+            window.removeEventListener('beforeunload', handleBeforeUnload);
+
+            // Collect answers
+            userAnswers = [];
+            examQuestions.forEach((_, index) => {
+                const selectedOption = document.querySelector(`input[name="question${index}"]:checked`);
+                userAnswers.push(selectedOption ? parseInt(selectedOption.value) : null);
+            });
+            
+            showResults();
+        }
+
+        function showResults() {
+            examScreen.classList.add('hidden');
+            resultsScreen.classList.remove('hidden');
+
+            const score = userAnswers.reduce((acc, answer, index) => {
+                return answer === examQuestions[index].answer ? acc + 1 : acc;
+            }, 0);
+            
+            const totalQuestions = examQuestions.length;
+            const today = new Date();
+            const dateStr = `${today.getMonth() + 1}/${today.getDate()}/${today.getFullYear()}`;
+
+            document.getElementById('result-name').textContent = studentName;
+            document.getElementById('result-grade-section').textContent = studentGradeSection;
+            document.getElementById('result-score').textContent = `${score} / ${totalQuestions}`;
+            document.getElementById('result-date').textContent = dateStr;
+
+            // Populate Answer Review
+            const reviewContainer = document.getElementById('review-container');
+            reviewContainer.innerHTML = '';
+            examQuestions.forEach((q, index) => {
+                const userAnswerIndex = userAnswers[index];
+                const isCorrect = userAnswerIndex === q.answer;
+                
+                const reviewItem = document.createElement('div');
+                reviewItem.className = `review-item ${isCorrect ? 'correct' : 'incorrect'}`;
+                
+                const userAnswerText = userAnswerIndex !== null ? q.options[userAnswerIndex] : "No Answer";
+                
+                reviewItem.innerHTML = `
+                    <p><strong>${index + 1}. ${q.question}</strong></p>
+                    <p><em>Your Answer: ${userAnswerText}</em></p>
+                    <p>${isCorrect ? '✅ Correct' : `❌ Incorrect. Correct Answer: ${q.options[q.answer]}`}</p>
+                `;
+                reviewContainer.appendChild(reviewItem);
+            });
+        }
+
+        // Proctor password prompt on refresh/leave
+        function handleBeforeUnload(e) {
+            e.preventDefault();
+            const password = prompt("Exam in progress. Enter proctor password to continue or cancel to stay on the page.");
+            if (password !== CORRECT_PROCTOR_PASSWORD) {
+                e.returnValue = 'Are you sure you want to leave? Your progress will be lost.';
+            }
+        }
+
+        // --- RESULTS PAGE BUTTONS ---
+
+        document.getElementById('print-result-btn').addEventListener('click', () => {
+             // Hide buttons before printing
+            document.querySelector('.result-actions').classList.add('hidden');
+            window.print();
+            // Show buttons again after printing
+            document.querySelector('.result-actions').classList.remove('hidden');
+        });
+
+        document.getElementById('download-csv-btn').addEventListener('click', () => {
+            let csvContent = "data:text/csv;charset=utf-8,";
+            csvContent += "Name,Grade & Section,Score,Date,Question,Your Answer,Correct Answer\n";
+            
+            const score = userAnswers.reduce((acc, answer, index) => answer === examQuestions[index].answer ? acc + 1 : acc, 0);
+            const total = examQuestions.length;
+            const date = new Date().toLocaleDateString();
+
+            examQuestions.forEach((q, index) => {
+                const userAnswer = userAnswers[index] !== null ? q.options[userAnswers[index]] : "N/A";
+                const correctAnswer = q.options[q.answer];
+                const row = [
+                    studentName,
+                    studentGradeSection,
+                    `${score}/${total}`,
+                    date,
+                    `"${q.question}"`,
+                    `"${userAnswer}"`,
+                    `"${correctAnswer}"`
+                ].join(',');
+                csvContent += row + "\n";
+            });
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `exam_result_${studentName.replace(' ', '_')}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        });
+
+        function generateCertificateHTML() {
+            const score = userAnswers.reduce((acc, answer, index) => answer === examQuestions[index].answer ? acc + 1 : acc, 0);
+            const total = examQuestions.length;
+            const date = new Date().toLocaleDateString();
+            
+            return `
+                <!DOCTYPE html>
+                <html>
+                <head><title>Certificate of Completion</title>
+                <style>
+                    body { font-family: 'Times New Roman', serif; text-align: center; border: 10px solid #000; padding: 50px; margin: 20px; }
+                    h1 { font-size: 48px; margin-bottom: 20px; }
+                    p { font-size: 20px; margin: 10px 0; }
+                    .student-name { font-size: 36px; font-weight: bold; margin: 30px 0; }
+                    .footer { margin-top: 100px; border-top: 2px solid #000; padding-top: 10px; display: inline-block; }
+                </style>
+                </head>
+                <body>
+                    <h1>Certificate of Completion</h1>
+                    <p>This is to certify that</p>
+                    <p class="student-name">${studentName}</p>
+                    <p>of Grade & Section: <strong>${studentGradeSection}</strong></p>
+                    <p>has successfully completed the First Quarter Examination in</p>
+                    <p><strong>ICT 6</strong></p>
+                    <p>with a total score of <strong>${score} / ${total}</strong></p>
+                    <p>Date: <strong>${date}</strong></p>
+                    <div class="footer">
+                        <p><strong>JULIO P. GALERA</strong></p>
+                        <p>Subject Teacher</p>
+                    </div>
+                </body>
+                </html>`;
+        }
+        
+        document.getElementById('print-cert-btn').addEventListener('click', () => {
+            const certHTML = generateCertificateHTML();
+            const win = window.open('', '_blank');
+            win.document.write(certHTML);
+            win.document.close();
+            win.focus(); // Necessary for some browsers
+            win.print();
+            // win.close(); // You might want to close it automatically after printing
+        });
+
+        document.getElementById('download-cert-btn').addEventListener('click', () => {
+            const certHTML = generateCertificateHTML();
+            const blob = new Blob([certHTML], { type: 'text/html' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `Certificate_${studentName.replace(' ', '_')}.html`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        });
+
+    </script>
+
+</body>
+</html>
